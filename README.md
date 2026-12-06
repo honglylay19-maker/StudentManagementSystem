@@ -368,7 +368,16 @@ python manage.py check --deploy
 2. Connect GitHub repository
 3. Deploy from dashboard
 
-### Option 2: Heroku
+### Option 2: Vercel
+
+Django checks the request hostname against `ALLOWED_HOSTS`. Vercel deployment
+hostnames are allowed from its `VERCEL_URL` and `VERCEL_PROJECT_PRODUCTION_URL`
+environment variables; the current production hostname is also included in the
+project defaults. If you use another custom domain, add its hostname to the
+Vercel project's `ALLOWED_HOSTS` environment variable (comma-separated), then
+redeploy.
+
+### Option 3: Heroku
 
 ```bash
 heroku login
@@ -378,7 +387,7 @@ heroku run python manage.py migrate
 heroku run python manage.py createsuperuser
 ```
 
-### Option 3: DigitalOcean/AWS
+### Option 4: DigitalOcean/AWS
 
 - Set up Ubuntu server
 - Install Python, PostgreSQL

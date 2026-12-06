@@ -33,12 +33,22 @@ if not SECRET_KEY:
     else:
         raise ImproperlyConfigured('Set SECRET_KEY in the environment for production.')
 
-ALLOWED_HOSTS = list(config('ALLOWED_HOSTS', default='localhost,127.0.0.1,testserver,.onrender.com,bbu-django-student-system-demo.onrender.com', cast=Csv()))
+ALLOWED_HOSTS = list(config(
+    'ALLOWED_HOSTS',
+    default='localhost,127.0.0.1,testserver,.onrender.com,bbu-django-student-system-demo.onrender.com,student-management-system-navy-theta.vercel.app',
+    cast=Csv()
+))
 if '.onrender.com' not in ALLOWED_HOSTS:
     ALLOWED_HOSTS.append('.onrender.com')
 RENDER_EXTERNAL_HOSTNAME = config('RENDER_EXTERNAL_HOSTNAME', default=None)
 if RENDER_EXTERNAL_HOSTNAME and RENDER_EXTERNAL_HOSTNAME not in ALLOWED_HOSTS:
     ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+for vercel_hostname in (
+    config('VERCEL_URL', default=None),
+    config('VERCEL_PROJECT_PRODUCTION_URL', default=None),
+):
+    if vercel_hostname and vercel_hostname not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(vercel_hostname)
 
 # CSRF Trusted Origins for Django 4.0+ in Production (HTTPS)
 CSRF_TRUSTED_ORIGINS = list(config(
@@ -54,6 +64,15 @@ if RENDER_EXTERNAL_HOSTNAME:
     render_origin = f'https://{RENDER_EXTERNAL_HOSTNAME}'
     if render_origin not in CSRF_TRUSTED_ORIGINS:
         CSRF_TRUSTED_ORIGINS.append(render_origin)
+for vercel_hostname in (
+    config('VERCEL_URL', default=None),
+    config('VERCEL_PROJECT_PRODUCTION_URL', default=None),
+    'student-management-system-navy-theta.vercel.app',
+):
+    if vercel_hostname:
+        vercel_origin = f'https://{vercel_hostname}'
+        if vercel_origin not in CSRF_TRUSTED_ORIGINS:
+            CSRF_TRUSTED_ORIGINS.append(vercel_origin)
 
 
 # Application definition
