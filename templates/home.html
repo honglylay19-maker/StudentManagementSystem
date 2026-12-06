@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Home | BBU Student Portal{% endblock %}
+{% block page_heading %}Student management{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/home-courses-clean.css' %}">{% endblock %}
+{% block content %}
+<div class="clean-home">
+    <section class="clean-hero">
+        <div class="clean-hero-copy">
+            <span class="clean-eyebrow">BUILD BRIGHT UNIVERSITY</span>
+            <h2>{% if user.is_authenticated %}Welcome back, {{ user.first_name|default:user.username }}.{% else %}Welcome to your campus.{% endif %}</h2>
+            <p>A simple, connected place to manage student information, courses and academic progress.</p>
+            <div class="clean-hero-links">
+                {% if user.is_authenticated and not user.is_staff and user.student %}
+                <a class="clean-primary-btn" href="{% url 'students:student_detail' user.student.pk %}">My profile <span>→</span></a>
+                <a class="clean-hero-link" href="{% url 'enrollments:student_transcript' user.student.student_id %}">View transcript</a>
+                {% else %}
+                <a class="clean-primary-btn" href="{% url 'students:student_list' %}">Explore students <span>→</span></a>
+                <a class="clean-hero-link" href="{% url 'courses:course_list' %}">Browse courses</a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="clean-hero-seal" aria-hidden="true"><b>BBU</b><small>LEARN · GROW · ACHIEVE</small></div>
+    </section>
+
+    <section class="clean-section">
+        <div class="clean-section-title"><div><span class="clean-eyebrow clean-teal">AT A GLANCE</span><h2>Campus overview</h2><p>Live totals from your academic database.</p></div><span class="clean-live"><i></i> Live records</span></div>
+        <div class="clean-stats">
+            <article class="clean-stat"><span>STUDENTS</span><strong>{{ total_students|default:"0" }}</strong><small>{{ active_students|default:"0" }} active students</small></article>
+            <article class="clean-stat"><span>COURSES</span><strong>{{ total_courses|default:"0" }}</strong><small>{{ active_courses|default:"0" }} active courses</small></article>
+            <article class="clean-stat"><span>ENROLLMENTS</span><strong>{{ total_enrollments|default:"0" }}</strong><small>Recorded registrations</small></article>
+            <article class="clean-stat"><span>YOUR ACCESS</span><strong class="clean-role">{% if user.is_superuser %}Admin{% elif user.is_staff %}Staff{% elif user.is_authenticated %}Student{% else %}Guest{% endif %}</strong><small>{% if user.is_authenticated %}Account workspace{% else %}Sign in to continue{% endif %}</small></article>
+        </div>
+    </section>
+
+    <section class="clean-section">
+        <div class="clean-section-title"><div><span class="clean-eyebrow clean-teal">QUICK ACCESS</span><h2>Go to a workspace</h2><p>Open the section you need.</p></div></div>
+        <div class="clean-links-grid">
+            {% if user.is_authenticated and not user.is_staff and user.student %}
+            <a class="clean-link-card" href="{% url 'students:student_detail' user.student.pk %}"><span>01</span><div><b>My profile</b><small>Personal information and details</small></div><em>↗</em></a>
+            <a class="clean-link-card" href="{% url 'enrollments:student_transcript' user.student.student_id %}"><span>02</span><div><b>My transcript</b><small>Grades and academic progress</small></div><em>↗</em></a>
+            {% else %}
+            <a class="clean-link-card" href="{% url 'students:student_list' %}"><span>01</span><div><b>Students</b><small>Student records and profiles</small></div><em>↗</em></a>
+            {% endif %}
+            <a class="clean-link-card" href="{% url 'courses:course_list' %}"><span>03</span><div><b>Courses</b><small>Course details and information</small></div><em>↗</em></a>
+            <a class="clean-link-card" href="{% url 'enrollments:enrollment_list' %}"><span>04</span><div><b>Enrollments</b><small>Registrations and results</small></div><em>↗</em></a>
+            {% if user.is_staff %}<a class="clean-link-card" href="/admin/"><span>05</span><div><b>Administration</b><small>System administration</small></div><em>↗</em></a>{% endif %}
+        </div>
+    </section>
+    <footer class="clean-home-footer"><span>BBU · STUDENT INFORMATION SYSTEM</span><span>One campus. One connected workspace.</span></footer>
+</div>
+{% endblock %}

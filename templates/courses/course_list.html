@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Courses | BBU{% endblock %}
+{% block page_heading %}Explore courses{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/home-courses-clean.css' %}">{% endblock %}
+{% block content %}
+<section class="course-page">
+    <div class="course-intro">
+        <div><span class="clean-eyebrow clean-teal">ACADEMIC CATALOGUE</span><h2>Find your next course.</h2><p>Explore available subjects and course information at Build Bright University.</p></div>
+        {% if user.is_staff %}<a class="course-add-btn" href="{% url 'courses:course_create' %}"><span>＋</span> Add course</a>{% endif %}
+    </div>
+
+    <form method="get" class="course-filter">
+        <label class="course-search"><span>⌕</span><input type="text" name="search" placeholder="Search by course code or title..." value="{{ request.GET.search }}"></label>
+        <select name="status" aria-label="Filter by status">
+            <option value="">All statuses</option>
+            <option value="ACTIVE" {% if request.GET.status == 'ACTIVE' %}selected{% endif %}>Active</option>
+            <option value="INACTIVE" {% if request.GET.status == 'INACTIVE' %}selected{% endif %}>Inactive</option>
+            <option value="ARCHIVED" {% if request.GET.status == 'ARCHIVED' %}selected{% endif %}>Archived</option>
+        </select>
+        <button type="submit">Search courses <span>→</span></button>
+        {% if request.GET.search or request.GET.status %}<a class="course-reset" href="{% url 'courses:course_list' %}">Clear</a>{% endif %}
+    </form>
+
+    <div class="course-results-line"><span><b>{{ courses|length }}</b> course{{ courses|length|pluralize }} found</span><span>COURSE DIRECTORY</span></div>
+    {% if courses %}
+    <div class="course-card-grid">
+        {% for course in courses %}
+        <article class="course-card">
+            <div class="course-card-top">
+                <span class="course-code">{{ course.code }}</span>
+                {% if course.status == 'ACTIVE' %}<span class="course-status status-active">Active</span>
+                {% elif course.status == 'INACTIVE' %}<span class="course-status status-inactive">Inactive</span>
+                {% else %}<span class="course-status status-archived">Archived</span>{% endif %}
+            </div>
+            <div class="course-card-body">
+                <span class="course-level">{{ course.get_level_display }} · LEVEL {{ course.level }}</span>
+                <h3>{{ course.title }}</h3>
+                <p>{{ course.description|default:"Course description will be available soon."|truncatewords:22 }}</p>
+            </div>
+            <div class="course-meta">
+                <div><small>INSTRUCTOR</small><b>{% if course.instructor %}{{ course.instructor.get_full_name|default:course.instructor.username }}{% else %}Not assigned{% endif %}</b></div>
+                <div><small>CREDITS</small><b>{{ course.credits }} credits</b></div>
+                <div><small>CAPACITY</small><b>{{ course.capacity }} students</b></div>
+            </div>
+            <div class="course-card-actions">
+                <a class="course-view-btn" href="{% url 'courses:course_detail' course.pk %}">View course <span>↗</span></a>
+                {% if user.is_staff %}
+                <div class="course-admin-actions"><a href="{% url 'courses:course_update' course.pk %}" aria-label="Edit {{ course.code }}">Edit</a><a href="{% url 'courses:course_delete' course.pk %}" aria-label="Delete {{ course.code }}">Delete</a></div>
+                {% endif %}
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="course-empty"><span>◎</span><h3>No courses found</h3><p>Try another search term or clear the filters.</p><a href="{% url 'courses:course_list' %}">View all courses</a></div>
+    {% endif %}
+</section>
+{% endblock %}
